@@ -40,7 +40,7 @@ export function validateState(raw,depth=0){
  const s=fresh();
  if(raw.curriculum)s.curriculum={name:String(raw.curriculum.name||'Importierter Studienplan').slice(0,200),courses:validateCatalog(raw.curriculum.courses)};
  const validCourses=s.curriculum?.courses||defaultCourses;
- for(const c of validCourses){const p=raw.progress[c.id];if(!p)continue;if(!['planned','inProgress','completed'].includes(p.status))throw Error('Ungültiger Kursstatus.');if(p.grade!==''&&p.grade!=null&&!(+p.grade>=1&&+p.grade<=5))throw Error('Ungültige Note.');s.progress[c.id]={status:p.status,grade:p.grade??'',notes:String(p.notes??''),color:/^#[0-9a-f]{6}$/i.test(p.color)?p.color:null};}
+ for(const c of validCourses){const p=raw.progress[c.id];if(!p)continue;if(!['planned','inProgress','completed'].includes(p.status))throw Error('Ungültiger Kursstatus.');if(p.grade!==''&&p.grade!=null&&!(+p.grade>=1&&+p.grade<=5))throw Error('Ungültige Note.');s.progress[c.id]={status:p.status==='inProgress'?'planned':p.status,grade:p.grade??'',notes:String(p.notes??''),color:/^#[0-9a-f]{6}$/i.test(p.color)?p.color:null};}
  s.electives=raw.electives.map(e=>{if(!e||typeof e.id!=='string'||typeof e.title!=='string'||!Number.isFinite(e.ects)||e.ects<=0||e.ects>180||(e.grade!==''&&e.grade!=null&&!(+e.grade>=1&&+e.grade<=5)))throw Error('Ungültiger Wahlfacheintrag.');return {id:e.id,title:e.title,ects:e.ects,grade:e.grade??'',completed:!!e.completed};});
  if(new Set(s.electives.map(e=>e.id)).size!==s.electives.length)throw Error('Doppelte Wahlfacheinträge.');
  if(raw.calendar!=null){if(typeof raw.calendar.text!=='string'||typeof raw.calendar.name!=='string')throw Error('Ungültiger Kalender.');s.calendar={text:raw.calendar.text,name:raw.calendar.name};}
